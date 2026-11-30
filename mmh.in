@@ -154,21 +154,6 @@ if cmdargs.disable_user_directory == False:
 if (earlyExit):
     mmh_exit(1)
 
-if cmdargs.log_to_file:
-    cmdargs.log_all = True
-    cmdargs.log_file_from_default = False
-    if cmdargs.log_file is None:
-        cmdargs.log_file_from_default = True
-        if cmdargs.directory is None:
-            cmdargs.log_file = 'build.log'
-        else:
-            cmdargs.log_file = cmdargs.directory + ".log"
-    h.init_hook('setup-log-file', log = log, args = cmdargs)
-    print(f'Logging to: {cmdargs.log_file}')
-    log.handlers[0].setFile(cmdargs.log_file)
-else:
-    log.handlers[0].setFile(False)
-
 if cmdargs.toolchains is not None:
     cmdargs.toolchains = cmdargs.toolchains.split(',')
 if cmdargs.buildtools is not None:
@@ -191,6 +176,30 @@ if (cmdargs.sub_command is None):
              .format(cmdargs.sub_command))
 elif (cmdargs.sub_command != False):
     log.info("Starting up using '{}' command".format(cmdargs.sub_command))
+
+# Handling --log-to-file late so --log-auto has most complete command line
+# state to process.
+if cmdargs.log_to_file:
+    cmdargs.log_all = True
+    cmdargs.log_file_from_default = False
+    cmdargs.log_file_calculated = False
+    if cmdargs.log_auto is True:
+        if cmdargs.directory is None:
+            print("--log-auto only works with explicit --directory.")
+            mmh_exit(1)
+        cmdargs.log_file_calculated = True
+        cmdargs.log_file = mmh.calculate_logfile(log, cmdargs.__dict__)
+    if cmdargs.log_file is None:
+        cmdargs.log_file_from_default = True
+        if cmdargs.directory is None:
+            cmdargs.log_file = 'build.log'
+        else:
+            cmdargs.log_file = cmdargs.directory + ".log"
+    h.init_hook('setup-log-file', log = log, args = cmdargs)
+    print(f'Logging to: {cmdargs.log_file}')
+    log.handlers[0].setFile(cmdargs.log_file)
+else:
+    log.handlers[0].setFile(False)
 
 ### Run Main Program ##########################################################
 

@@ -4,6 +4,7 @@ import contextlib
 import fnmatch
 import hashlib
 import inspect
+import json
 import math
 import os
 import pprint
@@ -34,6 +35,24 @@ def xdgFile(fn):
 
 def warn(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)
+
+def calculate_logfile(log, dct):
+    argsJSON = json.dumps(dct, sort_keys = True).encode('utf-8')
+    directory = Path(dct['directory'])
+    algo = hashlib.sha256()
+    algo.update(argsJSON)
+    chksum = algo.hexdigest()
+    logdir = directory / 'logs' / str(chksum)
+    state = logdir / "state.json"
+    logfile = logdir / "build.log"
+    if not state.exists():
+        log.info(f"mkdir -p {str(logdir)}")
+        logdir.mkdir(parents = True)
+    if not state.exists():
+        log.info("Dumping command-line state.")
+        with open(state, "w") as fh:
+            json.dump(dct, fh, sort_keys = True)
+    return str(logfile)
 
 trackLocations = False
 def setTrackLocations(value):

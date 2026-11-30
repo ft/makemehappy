@@ -46,6 +46,10 @@ ap.add_argument(
     help = "log output to file (implies --log-all)")
 
 ap.add_argument(
+    "--log-auto", action = "store_true",
+    help = "use log file based on instances in BUILDDIR/logs/.")
+
+ap.add_argument(
     "-f", "--log-file", default = None,
     help = "specify log-file name to use")
 
