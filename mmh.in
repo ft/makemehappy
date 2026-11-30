@@ -196,7 +196,8 @@ if cmdargs.log_to_file:
         else:
             cmdargs.log_file = cmdargs.directory + ".log"
     h.init_hook('setup-log-file', log = log, args = cmdargs)
-    print(f'Logging to: {cmdargs.log_file}')
+    if not (cmdargs.query is not None and cmdargs.query == "logfile"):
+        print(f'Logging to: {cmdargs.log_file}')
     log.handlers[0].setFile(cmdargs.log_file)
 else:
     log.handlers[0].setFile(False)

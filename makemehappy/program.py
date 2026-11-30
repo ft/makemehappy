@@ -619,6 +619,11 @@ class Program:
             else:
                 print('none')
             self._exit(0)
+        elif q == 'logfile':
+            if self.args.log_file is None:
+                self._exit(1)
+            print(str(self.args.log_file))
+            self._exit(0)
         else:
             mmh.warn('Unknown query: {}'.format(q))
             self._exit(1)

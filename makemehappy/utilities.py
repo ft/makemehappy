@@ -37,6 +37,10 @@ def warn(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)
 
 def calculate_logfile(log, dct):
+    query = False
+    if dct['query'] is not None and dct['query'] == 'logfile':
+        query = True
+        dct['query'] = None
     argsJSON = json.dumps(dct, sort_keys = True).encode('utf-8')
     directory = Path(dct['directory'])
     algo = hashlib.sha256()
@@ -45,6 +49,9 @@ def calculate_logfile(log, dct):
     logdir = directory / 'logs' / str(chksum)
     state = logdir / "state.json"
     logfile = logdir / "build.log"
+    if query is True:
+        print(str(logfile))
+        quit(0)
     if not state.exists():
         log.info(f"mkdir -p {str(logdir)}")
         logdir.mkdir(parents = True)
