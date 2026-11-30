@@ -165,6 +165,7 @@ class Program:
         self.args.report_incidents = False
         self.args.json_incidents = False
         self.args.grep_result = False
+        self.args.list_result = False
         return result.show(self.cfg, self.args)
 
     def build_tree_init(self):
@@ -229,9 +230,18 @@ class Program:
         self.run_instance()
 
     def show_result(self):
-        self._cfg_load()
-        if result.show(self.cfg, self.args) == False:
+        if self.args.list_results:
+            if self.args.directory is None:
+                self._exit(1)
+            result.listResults(self.args)
+        elif self.args.file is None:
+            print("result: Without --list, a log file is required!")
             self._exit(1)
+        else:
+            self.args.file = [ self.args.file ]
+            self._cfg_load()
+            if result.show(self.cfg, self.args) == False:
+                self._exit(1)
 
     def _show_module_instance(self, instance):
         bd = os.path.join(self.args.directory, "build", instance)

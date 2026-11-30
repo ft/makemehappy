@@ -36,13 +36,63 @@ def xdgFile(fn):
 def warn(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)
 
+def _emptylist_if_none(dct, key):
+    if key not in dct or dct[key] is None:
+        return []
+    return dct[key]
+
+def _get_datum(dct, key, fallback):
+    if key in dct:
+        return dct[key]
+    return fallback
+
+def _get_datum2(dct, key):
+    if key in dct:
+        return dct[key]
+    return False
+
+def copyState(dct):
+    # This should create a stable version of the state of cmdargs from the main
+    # mmh program. This is something that will be used with --log-auto to de-
+    # termine whether or not a command line parameter set is supposed to be
+    # equivalent or not. We're using the original data, to not leak internal
+    # data.
+    return {
+        'directory':       _get_datum(dct, 'directory', '.'),
+        'instances':       _get_datum(dct, 'instances', []),
+        'config':          _get_datum(dct, 'config', []),
+        'source':          _get_datum(dct, 'source', []),
+        'command':         _get_datum(dct, 'sub_command', False),
+        'architectures:':  _emptylist_if_none(dct, 'architectures'),
+        'build-configs:':  _emptylist_if_none(dct, 'buildconfigs'),
+        'build-tools:':    _emptylist_if_none(dct, 'buildtools'),
+        'cmake-arguments': _emptylist_if_none(dct, 'cmake'),
+        # Booleans
+        'disable-user-directory': _get_datum2(dct, 'disable_user_directory'),
+        'use-environment-overrides': _get_datum2(dct, 'environment_overrides'),
+        'force-build':               _get_datum2(dct, 'force_build'),
+        'ignore-dependency-errors':  _get_datum2(dct, 'ignore_dep_errors'),
+        'load-insecure-files':       _get_datum2(dct, 'load_insecure_files'),
+        'with-combinations':         not _get_datum2(dct, 'no_combinations'),
+        'quiet-output':              _get_datum2(dct, 'quiet'),
+        'raise-exceptions':          _get_datum2(dct, 'raise_exceptions'),
+        'show-phases':               _get_datum2(dct, 'show_phases'),
+        'always-succeed':            _get_datum2(dct, 'succeed'),
+        'verbose':                   _get_datum2(dct, 'verbose'),
+        'log-all':                   _get_datum2(dct, 'log_all'),
+        'log-auto':                  _get_datum2(dct, 'log_auto'),
+        'log-file-calculated':       _get_datum2(dct, 'log_file_calculated'),
+        'log-file-from-default':     _get_datum2(dct, 'log_file_from_default'),
+        'log-to-file':               _get_datum2(dct, 'log_to_file')
+    }
+
 def calculate_logfile(log, dct):
     query = False
+    data = copyState(dct)
     if dct['query'] is not None and dct['query'] == 'logfile':
         query = True
-        dct['query'] = None
-    argsJSON = json.dumps(dct, sort_keys = True).encode('utf-8')
-    directory = Path(dct['directory'])
+    argsJSON = json.dumps(data, sort_keys = True).encode('utf-8')
+    directory = Path(data['directory'])
     algo = hashlib.sha256()
     algo.update(argsJSON)
     chksum = algo.hexdigest()
@@ -58,7 +108,7 @@ def calculate_logfile(log, dct):
     if not state.exists():
         log.info("Dumping command-line state.")
         with open(state, "w") as fh:
-            json.dump(dct, fh, sort_keys = True)
+            json.dump(data, fh, sort_keys = True)
     return str(logfile)
 
 trackLocations = False

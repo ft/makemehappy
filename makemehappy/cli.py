@@ -254,6 +254,10 @@ ap_result.add_argument(
     dest = 'grep_result',
     help = "Scan log for incidents.")
 ap_result.add_argument(
+    "-l", "--list", action = "store_true",
+    dest = 'list_results',
+    help = "List --log-auto log files")
+ap_result.add_argument(
     "-j", "--json", action = "store_true",
     dest = 'json_incidents',
     help = "Report incidents from log file in JSON format.")
@@ -273,7 +277,7 @@ ap_result.add_argument(
     "-s", "--short", action = "store_true",
     dest = 'short_result',
     help = "Only show final short-form result.")
-ap_result.add_argument('file', nargs = 1)
+ap_result.add_argument('file', nargs = '?')
 
 # show-source
 ap_show = subp.add_parser(

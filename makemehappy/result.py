@@ -4,6 +4,8 @@ import json
 import lzma
 import re
 
+from pathlib import Path
+
 import itertools as it
 import makemehappy.utilities as mmh
 
@@ -368,3 +370,43 @@ def show(cfg, args):
         result.run()
 
     return result.result
+
+def resultData(directory):
+    with open(directory / "state.json") as fh:
+        state = json.load(fh)
+    return state
+
+def resultPrint(data):
+    for directory in data:
+        this = data[directory]
+        name = str(directory)
+        print(f"{name}:")
+        print("  instances: ", end = '')
+        print(", ".join(this['instances']))
+        print(f"  command: {this['command']}")
+
+def listResults(args):
+    # --log-auto logs compilation output to BUILDDIR/logs/UNIQUE-ID/build.log.
+    # This function scans BUILDDIR/logs and shows which builds the log files
+    # are connected to. This can be used with --json.
+    logdir = Path(args.directory) / "logs"
+    if logdir.exists() is False:
+        return
+    if logdir.is_dir() is False:
+        return
+    subdirs = [ d for d in logdir.iterdir() if d.is_dir() ]
+    data = {}
+    for d in subdirs:
+        state = d / "state.json"
+        if state.exists() is False:
+            continue
+        logfile = d / "build.log"
+        if logfile.exists() is False:
+            continue
+        key = str(d)
+        data[key] = resultData(d)
+
+    if args.json_incidents:
+        print(json.dumps(data, sort_keys = True))
+    else:
+        resultPrint(data)
