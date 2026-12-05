@@ -398,6 +398,10 @@ sys_combinations.add_argument(
     "-j", "--json", action = 'store_true',
     help = "Produce JSON output instead of terminal markup")
 
+sys_combinations.add_argument(
+    "-J", "--json-registry", action = 'store_true',
+    help = "Produce JSON represatation of combination registry")
+
 sys_combinations.add_argument('instances', default = [ ], nargs = '*')
 
 # deploy

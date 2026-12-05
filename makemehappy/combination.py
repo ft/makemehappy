@@ -521,12 +521,31 @@ combination = Registry()
 class CombinationJSON:
     def __init__(self):
         self.store = []
+        self.tree = {}
 
     def push(self, thing):
         self.store.append(thing)
+
+        # Add the same datum to self.tree.
+        data = thing['combination']
+        c = data['name']
+        if 'stack' in data:
+            s = data['stack']
+        else:
+            s = []
+
+        name = f'combination/{c}'
+        if name not in self.tree:
+            self.tree[name] = {}
+            self.tree[name]['outputs'] = {}
+            if len(s) > 0:
+                self.tree[name]['stack'] = s
+
+        self.tree[name]['outputs'][thing['name']] = thing
+
         return True
 
-    def normalise(self):
+    def normalise_store(self):
         self.store.sort(key = lambda x: str(x['file']))
         new = []
         for entry in self.store:
@@ -534,13 +553,37 @@ class CombinationJSON:
                 new.append(entry)
         self.store = new
 
-    def json(self):
-        self.normalise()
-        return json.dumps(self.store, sort_keys = True, indent = 4)
+    def normalise_tree(self, registry):
+        for name in self.tree:
+            c = self.tree[name]
+            for o in c['outputs']:
+                del c['outputs'][o]['combination']
+            c['name'] = name
 
-    def print(self):
-        print(self.json())
-        pass
+        # Insert some information that could not have been determined from the
+        # build-directory data. Basically these names of combinations of which
+        # nothing was built. For those, we do know the names, as well as the
+        # stack traces of the Combination instances. The CombinationOutput
+        # lists of Combination are not known in general, because the system
+        # might only generate them when the combination is being run.
+        for name in registry.combinations:
+            real = f'combination/{name}'
+            if real not in self.tree:
+                self.tree[real] = {}
+                self.tree[real]['name'] = real
+                self.tree[real]['stack'] = mmh.stackToPrimitives(
+                    registry.combinations[name].created['stack'])
+
+    def json(self, use_tree = False, registry = None):
+        if use_tree:
+            self.normalise_tree(registry)
+            return json.dumps(self.tree, sort_keys = True)
+        else:
+            self.normalise_store()
+            return json.dumps(self.store, sort_keys = True)
+
+    def print(self, use_tree = False, registry = None):
+        print(self.json(use_tree, registry))
 
 def _checksumFile(file):
     return mmh.checksumFile(file, hashlib.sha256)
@@ -1048,6 +1091,9 @@ def combinationTool(root, log, args):
     root = Path(root)
     start = root / prefix
 
+    if args.json_registry:
+        args.json = True
+
     if args.json:
         js = CombinationJSON()
 
@@ -1131,6 +1177,10 @@ def combinationTool(root, log, args):
         return rc
     if args.json:
         rc = combinationDumpJSON(args, prefix, root, start, js)
-        js.print()
+        if args.json_registry:
+            js.print(True, combination)
+        else:
+            js.print(False)
         return rc
+
     return combinationOverview(args, prefix, root, start)
