@@ -571,10 +571,14 @@ class CombinationJSON:
             if real not in self.tree:
                 self.tree[real] = {}
                 self.tree[real]['name'] = real
-                self.tree[real]['directory'] = \
-                    str(Path(registry.buildroot) / real)
                 self.tree[real]['stack'] = mmh.stackToPrimitives(
                     registry.combinations[name].created['stack'])
+
+        # Add directory and with-directory keys, similar to instance output.
+        for name in self.tree:
+            directory = Path(registry.buildroot) / name
+            self.tree[name]['directory'] = str(directory)
+            self.tree[name]['with-directory'] = directory.exists()
 
     def json(self, use_tree = False, registry = None):
         if use_tree:
