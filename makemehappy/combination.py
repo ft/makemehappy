@@ -571,6 +571,8 @@ class CombinationJSON:
             if real not in self.tree:
                 self.tree[real] = {}
                 self.tree[real]['name'] = real
+                self.tree[real]['directory'] = \
+                    str(Path(registry.buildroot) / real)
                 self.tree[real]['stack'] = mmh.stackToPrimitives(
                     registry.combinations[name].created['stack'])
 
