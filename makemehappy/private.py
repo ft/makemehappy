@@ -45,16 +45,18 @@ def dumpBuildResult(data):
     directory = Path(data[d])
     result = { 'type': data['type'],
                'version':   BUILD_RESULT_VERSION }
-    overall = True
+    overall = None
 
     for key in data.keys():
         info = data[key]
         if key.endswith('-result'):
             o = len(key) - len('-result')
             name = key[0:o]
-            overall = overall and info
+            overall = info if overall is None else overall and info
             result[name] = info
 
-    result['result'] = overall
+    result['skipped'] = True if overall is None else False
+    result['result'] = False if overall is None else overall
+
     with open(directory / '.mmh-result.json', "w") as fh:
         json.dump(result, fh, sort_keys = True)
