@@ -165,12 +165,14 @@ def instanceName(instance):
                                       instance['buildcfg'],
                                       instance['buildtool'])
 
-def instanceDirectory(stats, instance):
-    stats.build(instance['toolchain'],
+def instanceDirectory(root, subdir, stats, instance):
+    d = os.path.join(root, subdir, instanceName(instance))
+    stats.build(d,
+                instance['toolchain'],
                 instance['architecture'],
                 instance['buildcfg'],
                 instance['buildtool'])
-    return instanceName(instance)
+    return d
 
 def cmakeBuildtool(name):
     if (name == 'make'):
@@ -338,14 +340,13 @@ def maybeInstall(cfg, log, args, stats, instance):
 
 def build(cfg, log, args, stats, ext, root, instance):
     mmh.nextInstance()
-    dname = instanceDirectory(stats, instance)
-    dnamefull = os.path.join(root, 'build', dname)
-    if (os.path.exists(dnamefull)):
-        log.info("Instance directory exists: {}".format(dnamefull))
-        cleanInstance(log, dnamefull)
+    dname = instanceDirectory(root, 'build', stats, instance)
+    if (os.path.exists(dname)):
+        log.info("Instance directory exists: {}".format(dname))
+        cleanInstance(log, dname)
     else:
-        os.makedirs(dnamefull)
-    os.chdir(dnamefull)
+        os.makedirs(dname)
+    os.chdir(dname)
     (cmakeConfigure(cfg, log, args, stats, ext, root, instance) and
      cmakeBuild(cfg, log, args, stats, instance)                and
      cmakeTest(cfg, log, args, stats, instance)                 and

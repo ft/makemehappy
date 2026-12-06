@@ -495,7 +495,7 @@ class Registry:
             c = self.combinations[name]
             c.ensureLog(self.log)
             if (c.runnable(self.parents.keys())):
-                self.stats.systemCombination(name, c.parents)
+                self.stats.systemCombination(self.buildroot, name, c.parents)
                 if self.entry is not None:
                     self.entry(name)
                 plst = self.listParents(c.parents)

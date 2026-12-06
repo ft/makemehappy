@@ -10,6 +10,7 @@ import makemehappy.utilities as mmh
 import makemehappy.build as build
 import makemehappy.git as git
 import makemehappy.hooks as h
+import makemehappy.private as priv
 import makemehappy.version as v
 import makemehappy.yamlstack as ys
 import makemehappy.zephyr as z
@@ -606,24 +607,27 @@ class ExecutionStatistics:
                             'description': description,
                             'time-stamp': datetime.datetime.now() } )
 
-    def build(self, toolchain, cpu, buildcfg, buildtool):
+    def build(self, bd, toolchain, cpu, buildcfg, buildtool):
         self.data.append( { 'type':      'build',
+                            'directory': bd,
                             'toolchain': toolchain,
                             'cpu':       cpu,
                             'buildcfg':  buildcfg,
                             'buildtool': buildtool,
                             'time-stamp': datetime.datetime.now() } )
 
-    def systemBoard(self, toolchain, board, buildcfg, buildtool):
+    def systemBoard(self, bd, toolchain, board, buildcfg, buildtool):
         self.data.append( { 'type':      'system-board',
+                            'directory': bd,
                             'toolchain': toolchain,
                             'board':     board,
                             'buildcfg':  buildcfg,
                             'buildtool': buildtool,
                             'time-stamp': datetime.datetime.now() } )
 
-    def systemZephyr(self, app, toolchain, board, buildcfg, buildtool):
+    def systemZephyr(self, bd, app, toolchain, board, buildcfg, buildtool):
         self.data.append( { 'type':      'system-zephyr',
+                            'directory': bd,
                             'application': app,
                             'toolchain': toolchain,
                             'board':     board,
@@ -631,8 +635,9 @@ class ExecutionStatistics:
                             'buildtool': buildtool,
                             'time-stamp': datetime.datetime.now() } )
 
-    def systemCombination(self, name, parents):
+    def systemCombination(self, bd, name, parents):
         self.data.append( { 'type':       'system-combination',
+                            'directory':  bd + '/combination/' + name,
                             'name':       name,
                             'parents':    parents,
                             'time-stamp': datetime.datetime.now() } )
@@ -849,12 +854,16 @@ class ExecutionStatistics:
             last = entry
             t = entry['type']
             if t == 'build':
+                priv.dumpBuildResult(entry)
                 self.renderBuildResult(entry)
             elif t == 'system-board':
+                priv.dumpBuildResult(entry)
                 self.renderSystemBoardResult(entry)
             elif t == 'system-zephyr':
+                priv.dumpBuildResult(entry)
                 self.renderSystemZephyrResult(entry)
             elif t == 'system-combination':
+                priv.dumpBuildResult(entry)
                 self.renderSystemCombination(entry)
             elif t == 'checkpoint':
                 self.renderCheckpoint(entry)

@@ -189,7 +189,8 @@ class SystemInstanceBoard:
                                            self.sys.args.directory,
                                            self.spec['install-dir'],
                                            self.board, self.tc, self.cfg)
-        self.sys.stats.systemBoard(tc, board, cfg, self.spec['build-tool'])
+        self.sys.stats.systemBoard(
+            self.builddir, tc, board, cfg, self.spec['build-tool'])
 
     def configure(self):
         cargs = cmake.makeParamsFromDict(self.variables)
@@ -337,7 +338,8 @@ class SystemInstanceZephyr:
                                            self.spec['install-dir'],
                                            self.board, self.tc, self.app,
                                            self.cfg)
-        self.sys.stats.systemZephyr(app, tc, self.zephyr_board, cfg,
+        self.sys.stats.systemZephyr(self.builddir,
+                                    app, tc, self.zephyr_board, cfg,
                                     self.spec['build-tool'])
 
         self.build = z.findBuild(self.spec['build'], self.tc, self.board)

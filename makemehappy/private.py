@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 
@@ -33,3 +34,27 @@ def with_build_system(data):
         f = bd / "build.ninja"
         return f.exists()
     return False
+
+BUILD_RESULT_VERSION = 0
+
+def dumpBuildResult(data):
+    d = 'directory'
+    if d not in data:
+        return None
+
+    directory = Path(data[d])
+    result = { 'type': data['type'],
+               'version':   BUILD_RESULT_VERSION }
+    overall = True
+
+    for key in data.keys():
+        info = data[key]
+        if key.endswith('-result'):
+            o = len(key) - len('-result')
+            name = key[0:o]
+            overall = overall and info
+            result[name] = info
+
+    result['result'] = overall
+    with open(directory / '.mmh-result.json', "w") as fh:
+        json.dump(result, fh, sort_keys = True)
