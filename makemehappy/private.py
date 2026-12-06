@@ -58,5 +58,8 @@ def dumpBuildResult(data):
     result['skipped'] = True if overall is None else False
     result['result'] = False if overall is None else overall
 
+    if data['type'] == 'system-combination':
+        result['parents'] = data['parents']
+
     with open(directory / '.mmh-result.json', "w") as fh:
         json.dump(result, fh, sort_keys = True)
