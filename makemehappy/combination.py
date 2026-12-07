@@ -42,6 +42,7 @@ import os
 import re
 import makemehappy.colour as colour
 import makemehappy.pathlike as p
+import makemehappy.private as prv
 import makemehappy.utilities as mmh
 
 from pathlib import Path
@@ -579,6 +580,7 @@ class CombinationJSON:
             directory = Path(registry.buildroot) / name
             self.tree[name]['directory'] = str(directory)
             self.tree[name]['with-directory'] = directory.exists()
+            self.tree[name]['result'] = prv.loadBuildResult(directory)
 
     def json(self, use_tree = False, registry = None):
         if use_tree:

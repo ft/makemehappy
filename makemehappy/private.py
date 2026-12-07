@@ -63,3 +63,19 @@ def dumpBuildResult(data):
 
     with open(directory / '.mmh-result.json', "w") as fh:
         json.dump(result, fh, sort_keys = True)
+
+def loadBuildResult(directory):
+    if directory.exists() is False:
+        return {}
+
+    resfile = directory / '.mmh-result.json'
+    if resfile.exists() is False:
+        return {}
+
+    with open(resfile, "r") as fh:
+        resdata = json.load(fh)
+
+    if 'version' in resdata:
+        del resdata['version']
+
+    return resdata
