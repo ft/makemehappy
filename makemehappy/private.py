@@ -59,7 +59,17 @@ def dumpBuildResult(data):
     result['result'] = False if overall is None else overall
 
     if data['type'] == 'system-combination':
-        result['parents'] = data['parents']
+        prefix = Path(data['prefix'])
+        result['parents'] = []
+        for parent in data['parents']:
+            bd = prefix / parent
+            pdata = loadBuildResult(bd)
+            success = False
+            if 'result' in pdata:
+                success = pdata['result']
+            new = { 'name':    parent,
+                    'success': success }
+            result['parents'].append(new)
 
     with open(directory / '.mmh-result.json', "w") as fh:
         json.dump(result, fh, sort_keys = True)

@@ -638,6 +638,7 @@ class ExecutionStatistics:
     def systemCombination(self, bd, name, parents):
         self.data.append( { 'type':       'system-combination',
                             'directory':  bd + '/combination/' + name,
+                            'prefix':     bd,
                             'name':       name,
                             'parents':    parents,
                             'time-stamp': datetime.datetime.now() } )
