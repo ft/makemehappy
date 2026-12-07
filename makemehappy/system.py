@@ -907,7 +907,8 @@ class System:
                     "name":             inst.name,
                     "build-directory":  self.args.directory,
                     "directory":        bd,
-                    "build-tool":       inst.spec["build-tool"]
+                    "build-tool":       inst.spec["build-tool"],
+                    "result":           prv.loadBuildResult(Path(bd))
                 }
                 data.update(meta)
 
