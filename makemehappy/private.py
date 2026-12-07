@@ -56,7 +56,7 @@ def dumpBuildResult(data):
             result[name] = info
 
     result['skipped'] = True if overall is None else False
-    result['result'] = False if overall is None else overall
+    result['success'] = False if overall is None else overall
 
     if data['type'] == 'system-combination':
         prefix = Path(data['prefix'])
@@ -65,8 +65,8 @@ def dumpBuildResult(data):
             bd = prefix / parent
             pdata = loadBuildResult(bd)
             success = False
-            if 'result' in pdata:
-                success = pdata['result']
+            if 'success' in pdata:
+                success = pdata['success']
             new = { 'name':    parent,
                     'success': success }
             result['parents'].append(new)
