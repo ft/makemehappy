@@ -43,8 +43,9 @@ def dumpBuildResult(data):
         return None
 
     directory = Path(data[d])
-    result = { 'type': data['type'],
-               'version':   BUILD_RESULT_VERSION }
+    result = { 'type':    data['type'],
+               'phases':  {},
+               'version': BUILD_RESULT_VERSION }
     overall = None
 
     for key in data.keys():
@@ -53,7 +54,7 @@ def dumpBuildResult(data):
             o = len(key) - len('-result')
             name = key[0:o]
             overall = info if overall is None else overall and info
-            result[name] = info
+            result['phases'][name] = info
 
     result['skipped'] = True if overall is None else False
     result['success'] = False if overall is None else overall
