@@ -255,7 +255,8 @@ class Program:
             "project":          project,
             "toolchain":        toolchain,
             "build-config":     cfg,
-            "build-tool":       tool
+            "build-tool":       tool,
+            "result":           prv.loadBuildResult(Path(bd))
         }
 
         data["with-directory"] = prv.with_directory(data)
