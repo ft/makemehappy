@@ -72,6 +72,9 @@ def dumpBuildResult(data):
                     'success': success }
             result['parents'].append(new)
 
+    if not directory.exists():
+        directory.mkdir(parents = True)
+
     with open(directory / '.mmh-result.json', "w") as fh:
         json.dump(result, fh, sort_keys = True)
 
