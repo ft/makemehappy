@@ -67,6 +67,7 @@ __makemehappy-queries () {
         'architectures:List target architectures'
         'buildtools:List build tools'
         'buildconfigs:List build configurations'
+        'logfile:Show --log-auto logfile path'
         'root:Find closest root-directory'
         'root-module:Find closest module root-directory'
         'root-system:Find closest system root-directory'
@@ -253,7 +254,12 @@ _makemehappy-list-instances() {
         print "List available build instances in module build tree"
         return
     fi
-    __makemehappy-nothing-else
+    local curcontext=$curcontext state line ret=1
+
+    _arguments -C -s -w : \
+               '(-h --help)'{-h,--help}'[display help message]' \
+               '(-j --json)'{-j,--json}'[produce JSON output]' \
+        && ret=0
 }
 
 _makemehappy-prepare() {
@@ -295,14 +301,15 @@ _makemehappy-show-result() {
     local curcontext=$curcontext state line ret=1
 
     _arguments -C -s -w : \
-               '(-f --full)'{-f,--full}'[Replay full log with log-prefix stripped]' \
-               '(-g --grep)'{-g,--grep}'[Scan log for incidents]' \
+               '(-f --full)'{-f,--full}'[replay full log with log-prefix stripped]' \
+               '(-g --grep)'{-g,--grep}'[scan log for incidents]' \
                '(-h --help)'{-h,--help}'[display help message]' \
-               '(-j --json)'{-j,--json}'[Report incidents from log file in JSON format]' \
-               '(-r --report)'{-r,--report}'[Report incidents from log file]' \
-               '(-s --short)'{-s,--short}'[Do not show and result output]' \
-               '(-p --paged)'{-p,--paged}'[Use pager to view result]' \
-               '(-q --quiet)'{-q,--quiet}'[Only show final short-form result]' \
+               '(-j --json)'{-j,--json}'[report incidents from log file in JSON format]' \
+               '(-l --list)'{-l,--list}'[show --log-auto log-files in build directory]' \
+               '(-r --report)'{-r,--report}'[report incidents from log file]' \
+               '(-s --short)'{-s,--short}'[do not show and result output]' \
+               '(-p --paged)'{-p,--paged}'[use pager to view result]' \
+               '(-q --quiet)'{-q,--quiet}'[only show final short-form result]' \
                '*:: :_path_files' \
         && ret=0
 }
@@ -324,6 +331,7 @@ ___makemehappy-system-combinations() {
 ___makemehappy-system-deploy() {
     _arguments -C -s -w : \
                '(-h --help)'{-h,--help}'[display help message]' \
+               '(-j --json)'{-j,--json}'[produce JSON output]' \
                '(-l --list)'{-l,--list}'[list collection of in/out files]' \
                '(-s --show)'{-s,--show}'[show manifest in human readable form]' \
                '(-S --strict)'{-S,--strict}'[make all manifest issues into errors]' \
@@ -378,10 +386,17 @@ _makemehappy-system() {
                            '*:: :__makemehappy-system-instances' \
                     && ret=0
                 ;;
+            (list)
+                _arguments -C -s -w : \
+                           '(-j --json)'{-j,--json}'[produce JSON output]' \
+                           '(-h --help)'{-h,--help}'[display help message]' \
+                    && ret=0
+                ;;
             (combinations|com)
                 _arguments -C -s -w : \
                            '(-h --help)'{-h,--help}'[display help message]' \
                            '(-j --json)'{-j,--json}'[produce JSON output instead of terminal markup]' \
+                           '(-J --json-registry)'{-J,--json-registry}'[produce JSON of registry as a tree structure]' \
                            '(-g --garbage-collect)'{-g,--garbage-collect}'[remove stale combination outputs]' \
                            '(-c --cleanup-outputs)'{-c,--cleanup-outputs}'[remove combination outputs]' \
                            '(-C --cleanup-dubious)'{-C,--cleanup-dubious}'[remove combination outputs that are not fully intact]' \
@@ -417,8 +432,8 @@ _makemehappy-verify() {
 
     _arguments -C -s -w : \
                '(-h --help)'{-h,--help}'[display help message]' \
-               '(-b --basename)'{-b,--basename}'[Basename for checksum files in directories]' \
-               '(-r --root-directory)'{-r,--root-directory}'[Root directory for files in checksum files]' \
+               '(-b --basename)'{-b,--basename}'[basename for checksum files in directories]' \
+               '(-r --root-directory)'{-r,--root-directory}'[root directory for files in checksum files]' \
                '*:: :_path_files' \
         && ret=0
 }
@@ -444,9 +459,10 @@ _makemehappy() {
                '(-d --directory)'{-d,--directory}'[specify build directory]:build directory:_path_files -g "*(/)"' \
                '(-f --log-file)'{-f,--log-file}'[specify log file]:file name:_path_files' \
                '(-h --help)'{-h,--help}'[display help message]' \
-               '(-R --raise-exceptions)'{-R,--raise-exceptions}'[Raise toplevel exceptions in case of errors.]' \
-               '(-P --show-phases)'{-P,--show-phases}'[Show build phases even with --log-to-file.]' \
+               '(-R --raise-exceptions)'{-R,--raise-exceptions}'[raise toplevel exceptions in case of errors.]' \
+               '(-P --show-phases)'{-P,--show-phases}'[show build phases even with --log-to-file.]' \
                '(-L --log-all)'{-L,--log-all}'[send all output to logging facility]' \
+               '--log-auto[use a unique log-file path based on command line]' \
                '(-l --log-to-file)'{-l,--log-to-file}'[log output to file (implies --log-all)]' \
                '(-m --module)'{-m,--module}'[specify module definition file]:module definition file:_path_files' \
                '(-p --preserve)'{-p,--preserve}'[preserve build root instead of deleting it]' \
