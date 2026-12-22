@@ -1,0 +1,15 @@
+# Tiny Portable Library
+
+name: libtiny
+version: v1.2.0
+
+dependencies:
+  - name: ufw
+    revision: v7.1.0
+
+buildtools:
+  - ninja
+
+buildconfigs:
+  - debug
+  - release
