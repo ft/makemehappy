@@ -288,13 +288,13 @@ class Combination:
         rv = output.run(self.out)
         endtime = datetime.datetime.now(datetime.UTC)
         if isinstance(rv, Exception):
-            self.log.error(f'Caught exception: {rv}')
+            self.log.error(f'{output.name}: Caught exception: {rv}')
             return (False, starttime, endtime)
         elif rv is None:
             self.log.info(f'{output.name}: Nothing to do.')
             return (None, starttime, endtime)
         elif rv != True:
-            self.log.error(f'Output runner did not return success.' +
+            self.log.error(f'{output.name}: Output runner did not return success.' +
                            f' Instead: {rv}')
             return (False, starttime, endtime)
         updateLocationsFile(self.out, output)
@@ -363,7 +363,11 @@ class Combination:
                 continue
             if rv != True:
                 self.status = False
-            self.addOutputState(ident, s, e, output, rv)
+            try:
+                self.addOutputState(ident, s, e, output, rv)
+            except Exception as excp:
+                self.log.error(f"Failed to determine output state: {excp}")
+                self.status = False
         return self.status
 
     def __str__(self):
