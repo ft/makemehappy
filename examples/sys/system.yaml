@@ -8,6 +8,8 @@ common:
   zephyr-kernel: ${system}/zephyr/kernel
   zephyr-module-path: [ '${system}/zephyr/modules' ]
 
+evaluate: system.py
+
 # For Zephyr boards whose board string contains a forward slash, it is
 # necessary to define a slash-free alias. For other Zephyr boards, this is
 # optional.
