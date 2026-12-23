@@ -54,6 +54,9 @@ LOCATIONS_STATE_FILE_VERSION = 0
 class InvalidCombinationGenerator(Exception):
     pass
 
+class InvalidParentOperation(Exception):
+    pass
+
 class CombinationOutputDotfile(Exception):
     pass
 
@@ -185,11 +188,15 @@ class Combination:
 
     def generate(self, parents):
         if callable(self.gen):
-            _outs = self.gen(self, parents)
-            if isinstance(_outs, list):
-                self.outputs = _outs
-            else:
-                self.outputs = [ _outs ]
+            try:
+                _outs = self.gen(self, parents)
+                if isinstance(_outs, list):
+                    self.outputs = _outs
+                else:
+                    self.outputs = [ _outs ]
+            except Exception as excp:
+                self.log.error(f"Exception in output generator: " +
+                               f"{type(excp).__name__}: {excp}")
         elif isinstance(self.gen, list):
             self.outputs = self.gen
         else:
