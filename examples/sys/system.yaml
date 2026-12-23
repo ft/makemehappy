@@ -55,3 +55,11 @@ boards:
   - name: posix
     build-system: build-posix.cmake
     toolchains: [ gnu ]
+
+cargo:
+  - project: hey-there
+    source: ${system}/applications/hey-there
+    build-configs: [ release, debug ]
+    targets: [ 'native' ]
+    tests: False
+    features: all
