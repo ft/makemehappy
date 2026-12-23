@@ -1,0 +1,57 @@
+name: system-example
+
+common:
+  build-configs: [ release ]
+  build-tool: ninja
+  install: False
+  ufw: ${system}/zephyr/modules/ufw
+  zephyr-kernel: ${system}/zephyr/kernel
+  zephyr-module-path: [ '${system}/zephyr/modules' ]
+
+# For Zephyr boards whose board string contains a forward slash, it is
+# necessary to define a slash-free alias. For other Zephyr boards, this is
+# optional.
+zephyr-aliases:
+  stm32h747i_disco_m7: stm32h747i_disco/stm32h747xx/m7
+  stm32h747i_disco_m4: stm32h747i_disco/stm32h747xx/m4
+  native-sim-64: native_sim/native/64
+
+zephyr:
+  - application: hello-world
+    source: ${system}/applications/hello-world
+    build:
+      - toolchains:
+          - name: gnuarmemb
+            path: /usr
+        boards:
+          - nucleo_f767zi
+          - stm32h747i_disco_m7
+          - stm32h747i_disco_m4
+        modules:
+          - cmsis_6
+          - hal-stm32
+          - ufw
+      - toolchains: [ host ]
+        boards: [ native-sim-64 ]
+        modules:
+          - ufw
+  - application: blinky
+    source: ${system}/applications/blinky
+    build:
+      - toolchains:
+          - name: gnuarmemb
+            path: /usr
+        boards:
+          - nucleo_f767zi
+          - stm32h747i_disco_m7
+          - stm32h747i_disco_m4
+        modules:
+          - cmsis_6
+          - hal-stm32
+          - picolibc
+          - ufw
+
+boards:
+  - name: posix
+    build-system: build-posix.cmake
+    toolchains: [ gnu ]
