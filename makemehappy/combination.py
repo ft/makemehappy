@@ -388,8 +388,17 @@ class ParentInstance:
         self.buildroot = buildroot
         self.builddir = p.BuildDirectory(buildroot, self.name, self.log)
         self.sourcedir = p.SourceDirectory(self.data.instance.systemdir)
+        self.type = "unknown"
+        if name.startswith("boards/"):
+            self.type = "cmake-board"
+        elif name.startswith("zephyr/"):
+            self.type = "cmake-zephyr"
+        elif name.startswith("cargo/"):
+            self.type = "cargo"
 
     def cmake(self, key = None, force = False):
+        if not self.type.startswith("cmake"):
+            raise InvalidParentOperation("cmake", self)
         return self.builddir.cmake(key, force)
 
     def buildDirectory(self):
