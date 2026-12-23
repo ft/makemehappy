@@ -557,6 +557,7 @@ class InvalidTimeStampKind(Exception):
 
 def validDatumType(t):
     return (t == 'build' or
+            t == 'cargo' or
             t == 'system-board' or
             t == 'system-zephyr' or
             t == 'system-combination')
@@ -615,6 +616,14 @@ class ExecutionStatistics:
                             'buildcfg':  buildcfg,
                             'buildtool': buildtool,
                             'time-stamp': datetime.datetime.now() } )
+
+    def cargo(self, bd, toolchain, prj, buildcfg):
+        self.data.append( { 'type':        'cargo',
+                            'directory':   bd,
+                            'toolchain':   toolchain,
+                            'buildcfg':    buildcfg,
+                            'application': prj,
+                            'time-stamp':  datetime.datetime.now() } )
 
     def systemBoard(self, bd, toolchain, board, buildcfg, buildtool):
         self.data.append( { 'type':      'system-board',
@@ -775,6 +784,30 @@ class ExecutionStatistics:
         self.renderTestStepResult(datum)
         self.renderInstallStepResult(datum)
 
+    def renderCargoResult(self, datum):
+        result = 'Success'
+        if buildFailed(datum):
+            result = 'Failure   ---!!!---'
+        maybeInfo(self.cfg, self.log, ''.ljust(100, '-'))
+        maybeInfo(self.cfg, self.log,
+                  '{pad:>21}{toolchain:>20} {cpu:>28} {config:>28}'
+                  .format(pad = '',
+                          toolchain = 'Toolchain',
+                          cpu = 'Application',
+                          config = 'Config',
+                          tool = 'Buildtool'))
+        maybeInfo(self.cfg, self.log,
+                  '{pad:>21}{toolchain:>20} {application:>28} {config:>28}      {result}'
+                  .format(pad = '',
+                          toolchain = self.renderToolchain(datum['toolchain']),
+                          application = datum['application'],
+                          config = datum['buildcfg'],
+                          result = result))
+        self.renderConfigureStepResult(datum)
+        self.renderBuildStepResult(datum)
+        self.renderTestStepResult(datum)
+        self.renderInstallStepResult(datum)
+
     def renderSystemBoardResult(self, datum):
         result = 'Success'
         if buildFailed(datum):
@@ -857,6 +890,9 @@ class ExecutionStatistics:
             if t == 'build':
                 priv.dumpBuildResult(entry)
                 self.renderBuildResult(entry)
+            elif t == 'cargo':
+                priv.dumpBuildResult(entry)
+                self.renderCargoResult(entry)
             elif t == 'system-board':
                 priv.dumpBuildResult(entry)
                 self.renderSystemBoardResult(entry)

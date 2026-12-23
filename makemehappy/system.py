@@ -274,6 +274,9 @@ class SystemInstanceCargo:
         if os.path.isabs(self.builddir) is False:
             self.builddir = os.path.join(os.getcwd(), self.builddir)
 
+        self.sys.stats.cargo(os.path.join(self.builddir, self.cfg),
+                             self.tc, self.prj, self.cfg)
+
     def compile(self):
         return cargo.stepBuild(self.sys.cfg, self.sys.log,
                                self.env, self.sys.stats,
