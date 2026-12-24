@@ -22,16 +22,22 @@ import mako.template as mako
 def commandWithArguments(cmd, lst):
     return [ cmd ] + [ x for x in flatten(lst) if x is not None ]
 
-def dotFile(fn):
-    return os.path.join(os.environ['HOME'], '.makemehappy', fn)
+def dotDirectory():
+    return os.path.join(os.environ['HOME'], '.makemehappy')
 
-def xdgFile(fn):
+def xdgDirectory():
     key = 'XDG_CONFIG_HOME'
     if key in os.environ:
         base = os.environ[key]
     else:
         base = os.path.join(os.environ['HOME'], '.config')
-    return os.path.join(base, 'makemehappy', fn)
+    return os.path.join(base, 'makemehappy')
+
+def dotFile(fn):
+    return os.path.join(dotDirectory(), fn)
+
+def xdgFile(fn):
+    return os.path.join(xdgDirectory(), fn)
 
 def warn(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)

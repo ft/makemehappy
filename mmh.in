@@ -79,6 +79,8 @@ if cmdargs.version:
             "version-string":    version,
             "data-directory":    datadir,
             "etc-directory":     etcdir,
+            "user-directory":    mmh.dotDirectory(),
+            "xdg-directory":     mmh.xdgDirectory(),
             "install-directory": str(script.resolve().parent),
             "version": {
                 "major":     v.digits[0],
