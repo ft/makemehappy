@@ -1034,6 +1034,10 @@ class System:
 
         return False
 
+    def __maybe_add(self, src, dst, key):
+        if key in src and src[key] is not None:
+            dst[key] = mmh.expandFile(src[key])
+
     def listInstances(self):
         if self.args.show_json:
             lst = []
@@ -1051,6 +1055,8 @@ class System:
                     "result":           prv.loadBuildResult(Path(bd))
                 }
                 data.update(meta)
+                self.__maybe_add(inst.spec, data, "build-system")
+                self.__maybe_add(inst.spec, data, "source")
 
                 if meta["type"] == "zephyr":
                     data["zephyr-kernel"] = \
