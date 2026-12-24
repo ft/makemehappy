@@ -340,7 +340,8 @@ class SystemInstanceMeson:
                                  profile     = self.cfg,
                                  nativeFiles = self.nativeFiles,
                                  crossFiles  = self.crossFiles,
-                                 variables   = self.variables)
+                                 variables   = self.variables,
+                                 force       = self.sys.args.force_build)
 
         if rc:
             prv.touchConfigureStamp(self.builddir)

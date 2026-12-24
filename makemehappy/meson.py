@@ -23,14 +23,17 @@ def meson(lst):
     return mmh.commandWithArguments('meson', lst)
 
 def configure(sourceDir, buildDir, profile = 'release', buildtool = 'ninja',
-              nativeFiles = [], crossFiles = [], variables = {}):
+              nativeFiles = [], crossFiles = [], variables = {}, force = False):
 
     configureMark = Path(buildDir) / "meson-private" / "coredata.dat"
 
     args = [ "setup" ]
 
     if configureMark.exists():
-        args.append("--reconfigure")
+        if force:
+            args.append("--wipe")
+        else:
+            args.append("--reconfigure")
 
     args.extend([ "--buildtype", profile ])
     args.extend([ "--backend",   buildtool ])
@@ -69,9 +72,10 @@ def hasTests(log, buildDir):
 def stepConfigure(cfg, log, env, stats,
                   sourceDir, buildDir, target = 'native',
                   profile = 'release', buildtool = 'ninja',
-                  nativeFiles = [], crossFiles = [], variables = {}):
+                  nativeFiles = [], crossFiles = [], variables = {},
+                  force = False):
     cmd = configure(sourceDir, buildDir, profile, buildtool,
-                    nativeFiles, crossFiles, variables)
+                    nativeFiles, crossFiles, variables, force)
     with contextlib.chdir(sourceDir):
         rc = mmh.loggedProcess(cfg, log, cmd, env)
     stats.logConfigure(rc)
