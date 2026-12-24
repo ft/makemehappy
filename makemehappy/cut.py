@@ -558,6 +558,7 @@ class InvalidTimeStampKind(Exception):
 def validDatumType(t):
     return (t == 'build' or
             t == 'cargo' or
+            t == 'meson' or
             t == 'system-board' or
             t == 'system-zephyr' or
             t == 'system-combination')
@@ -622,6 +623,15 @@ class ExecutionStatistics:
                             'directory':   bd,
                             'toolchain':   toolchain,
                             'buildcfg':    buildcfg,
+                            'application': prj,
+                            'time-stamp':  datetime.datetime.now() } )
+
+    def meson(self, bd, toolchain, prj, buildcfg, buildtool):
+        self.data.append( { 'type':        'meson',
+                            'directory':   bd,
+                            'toolchain':   toolchain,
+                            'buildcfg':    buildcfg,
+                            'buildtool':   buildtool,
                             'application': prj,
                             'time-stamp':  datetime.datetime.now() } )
 
@@ -790,7 +800,31 @@ class ExecutionStatistics:
             result = 'Failure   ---!!!---'
         maybeInfo(self.cfg, self.log, ''.ljust(100, '-'))
         maybeInfo(self.cfg, self.log,
-                  '{pad:>21}{toolchain:>20} {cpu:>28} {config:>28}'
+                  '    Cargo{pad:>12}{toolchain:>20} {cpu:>28} {config:>28}'
+                  .format(pad = '',
+                          toolchain = 'Toolchain',
+                          cpu = 'Application',
+                          config = 'Config',
+                          tool = 'Buildtool'))
+        maybeInfo(self.cfg, self.log,
+                  '{pad:>21}{toolchain:>20} {application:>28} {config:>28}      {result}'
+                  .format(pad = '',
+                          toolchain = self.renderToolchain(datum['toolchain']),
+                          application = datum['application'],
+                          config = datum['buildcfg'],
+                          result = result))
+        self.renderConfigureStepResult(datum)
+        self.renderBuildStepResult(datum)
+        self.renderTestStepResult(datum)
+        self.renderInstallStepResult(datum)
+
+    def renderMesonResult(self, datum):
+        result = 'Success'
+        if buildFailed(datum):
+            result = 'Failure   ---!!!---'
+        maybeInfo(self.cfg, self.log, ''.ljust(100, '-'))
+        maybeInfo(self.cfg, self.log,
+                  '    Meson{pad:>12}{toolchain:>20} {cpu:>28} {config:>28}'
                   .format(pad = '',
                           toolchain = 'Toolchain',
                           cpu = 'Application',
@@ -893,6 +927,9 @@ class ExecutionStatistics:
             elif t == 'cargo':
                 priv.dumpBuildResult(entry)
                 self.renderCargoResult(entry)
+            elif t == 'meson':
+                priv.dumpBuildResult(entry)
+                self.renderMesonResult(entry)
             elif t == 'system-board':
                 priv.dumpBuildResult(entry)
                 self.renderSystemBoardResult(entry)

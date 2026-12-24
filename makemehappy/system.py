@@ -7,6 +7,7 @@ import makemehappy.utilities as mmh
 import makemehappy.cut as cut
 import makemehappy.cargo as cargo
 import makemehappy.cmake as cmake
+import makemehappy.meson as meson
 import makemehappy.combination as comb
 import makemehappy.hooks as h
 import makemehappy.manifest as m
@@ -49,6 +50,15 @@ def makeCargoInstances(prj):
                 Instance(f'cargo/{name}/{tc}/{cfg}', prj))
     return instances
 
+def makeMesonInstances(prj):
+    instances = []
+    name = prj['project']
+    for cfg in prj['build-configs']:
+        for tc in prj['targets']:
+            instances.append(
+                Instance(f'meson/{name}/{tc}/{cfg}', prj))
+    return instances
+
 def makeZephyrInstances(zephyr):
     instances = []
     name = zephyr['application']
@@ -77,6 +87,7 @@ def makeBoardInstances(board):
 def makeInstances(data):
     boards = []
     cargo = []
+    meson = []
     zephyr = []
     if ('zephyr' in data):
         for z in data['zephyr']:
@@ -87,7 +98,10 @@ def makeInstances(data):
     if ('cargo' in data):
         for c in data['cargo']:
             cargo += makeCargoInstances(c)
-    rv = boards + cargo + zephyr
+    if ('meson' in data):
+        for c in data['meson']:
+            meson += makeMesonInstances(c)
+    rv = boards + cargo + meson + zephyr
     rv.sort()
     return rv
 
@@ -127,6 +141,11 @@ def fillData(data):
             fill(z, data['common'])
     if ('cargo' in data):
         for c in data['cargo']:
+            fill(c, data['common'])
+            if 'targets' not in c:
+                c['targets'] = [ 'native' ]
+    if ('meson' in data):
+        for c in data['meson']:
             fill(c, data['common'])
             if 'targets' not in c:
                 c['targets'] = [ 'native' ]
@@ -243,6 +262,79 @@ class SystemInstanceBoard:
         return cmake.stepTest(self.sys.cfg, self.sys.log,
                               self.env, self.sys.stats,
                               self.builddir, self.numberOfTests)
+
+class SystemInstanceMeson:
+    def __init__(self, sys, prj, tc, cfg):
+        self.skipConfigure = False
+        self.sys = sys
+        self.prj = prj
+        self.tc = tc
+        self.cfg = cfg
+        self.spec = getSpec(self.sys.data['meson'], 'project', self.prj)
+        self.source = mmh.expandFile(self.spec['source'])
+        self.variables = mmh.expandFileDict(self.spec['variables'])
+        self.envvars = {}
+        self.systemdir = os.getcwd()
+        if ('environment' in self.spec):
+            self.envvars = mmh.expandFileDict(self.spec['environment'])
+            self.env = mmh.makeEnvironment(self.sys.log,
+                                           self.sys.args.environment_overrides,
+                                           self.envvars)
+        else:
+            self.env = mmh.makeEnvironment(self.sys.log, True, {})
+
+        if (sys.mode == 'system-single'):
+            self.builddir = self.sys.args.directory
+        else:
+            self.builddir = os.path.join(self.sys.args.directory, 'meson',
+                                         self.prj, self.tc, self.cfg)
+            if not os.path.isabs(self.builddir):
+                self.builddir = os.path.join(self.systemdir, self.builddir)
+
+        self.sys.stats.meson(self.builddir, tc, prj, cfg,
+                             self.spec['build-tool'])
+
+    def configure(self):
+        prv.removeConfigureStamp(self.builddir)
+        rc = meson.stepConfigure(cfg         = self.sys.cfg,
+                                 log         = self.sys.log,
+                                 env         = self.env,
+                                 stats       = self.sys.stats,
+                                 sourceDir   = self.source,
+                                 buildDir    = self.builddir,
+                                 target      = self.tc,
+                                 profile     = self.cfg,
+                                 nativeFiles = [],
+                                 crossFiles  = [],
+                                 variables   = self.variables)
+
+        if rc:
+            prv.touchConfigureStamp(self.builddir)
+
+        return rc
+
+    def compile(self):
+        return meson.stepCompile(self.sys.cfg, self.sys.log,
+                                 self.env, self.sys.stats,
+                                 self.source, self.builddir)
+
+    def clean(self):
+        return meson.stepClean(self.sys.cfg, self.sys.log,
+                               self.env, self.sys.stats,
+                               self.source, self.builddir)
+
+    def install(self):
+        if self.sys.args.verbose:
+            self.sys.log.info('Meson build type does not implement installation')
+        return True
+
+    def testsEnabled(self):
+        return meson.hasTests(self.sys.log, self.builddir)
+
+    def test(self):
+        return meson.stepTest(self.sys.cfg, self.sys.log,
+                              self.env, self.sys.stats,
+                              self.source, self.builddir)
 
 class SystemInstanceCargo:
     def __init__(self, sys, prj, tc, cfg):
@@ -450,6 +542,9 @@ def parseSystemInstanceString(s):
     elif (s.startswith("cargo/")):
         data = splitInstanceString(s, ["kind", "application",
                                        "toolchain", "build-config"])
+    elif (s.startswith("meson/")):
+        data = splitInstanceString(s, ["kind", "application",
+                                       "toolchain", "build-config"])
     else:
         raise InvalidSystemInstance(s)
 
@@ -482,6 +577,13 @@ class SystemInstance:
                 (tok["kind"], tok["application"],
                  tok["toolchain"], tok["build-config"])
             self.instance = SystemInstanceCargo(
+                self.sys, self.app, self.tc, self.cfg)
+        elif (tok["kind"] == "meson"):
+            self.board = None
+            (self.kind, self.app, self.tc, self.cfg) = \
+                (tok["kind"], tok["application"],
+                 tok["toolchain"], tok["build-config"])
+            self.instance = SystemInstanceMeson(
                 self.sys, self.app, self.tc, self.cfg)
         else:
             raise InvalidSystemInstance(description)
