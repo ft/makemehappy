@@ -264,6 +264,13 @@ class SystemInstanceBoard:
                               self.builddir, self.numberOfTests)
 
 class SystemInstanceMeson:
+    def __expand_string_or_list(self, dct, key):
+        data = dct[key]
+        if isinstance(data, str):
+            return [ mmh.expandFile(data) ]
+        else:
+            return list(map(mmh.expandFile, data))
+
     def __init__(self, sys, prj, tc, cfg):
         self.skipConfigure = False
         self.sys = sys
@@ -283,21 +290,28 @@ class SystemInstanceMeson:
         else:
             self.env = mmh.makeEnvironment(self.sys.log, True, {})
 
+        self.mesonTarget = {}
+        if 'meson-targets' in self.sys.data:
+            if self.tc in self.sys.data['meson-targets']:
+                self.mesonTarget = self.sys.data['meson-targets'][self.tc]
+
         self.nativeFiles = []
+        if "native-files" in self.mesonTarget:
+            self.nativeFiles.extend(
+                self.__expand_string_or_list(self.mesonTarget, 'native-files'))
+
         if "native-files" in self.spec:
-            data = self.spec['native-files']
-            if isinstance(data, str):
-                self.nativeFiles = [ data ]
-            else:
-                self.nativeFiles = list(map(mmh.expandFile, data))
+            self.nativeFiles.extend(
+                self.__expand_string_or_list(self.spec, 'native-files'))
 
         self.crossFiles = []
+        if "cross-files" in self.mesonTarget:
+            self.crossFiles.extend(
+                self.__expand_string_or_list(self.mesonTarget, 'cross-files'))
+
         if "cross-files" in self.spec:
-            data = self.spec['cross-files']
-            if isinstance(data, str):
-                self.crossFiles = [ data ]
-            else:
-                self.crossFiles = list(map(mmh.expandFile, data))
+            self.crossFiles.extend(
+                self.__expand_string_or_list(self.spec, 'cross-files'))
 
         if (sys.mode == 'system-single'):
             self.builddir = self.sys.args.directory
