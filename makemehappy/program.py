@@ -630,6 +630,21 @@ class Program:
             else:
                 print('none')
             self._exit(0)
+        elif q == 'spec':
+            if (os.path.exists(self.args.module)):
+                typ = "module"
+                file = self.args.module
+            elif (os.path.exists(self.args.system_spec)):
+                typ = "system"
+                file = self.args.system_spec
+            else:
+                print('false')
+                self._exit(0)
+
+            spec = mmh.load(file)
+            spec['type'] = typ
+            print(json.dumps(spec, sort_keys = True))
+            self._exit(0)
         elif q == 'logfile':
             if self.args.log_file is None:
                 self._exit(1)
