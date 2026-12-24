@@ -62,6 +62,12 @@ cargo:
   - project: hey-there
     source: ${system}/applications/hey-there
     build-configs: [ release, debug ]
-    targets: [ 'native' ]
+    targets: [ native ]
     tests: False
     features: all
+
+meson:
+  - project: heya
+    source: ${system}/applications/heya
+    build-configs: [ release, debug ]
+    targets: [ native ]
