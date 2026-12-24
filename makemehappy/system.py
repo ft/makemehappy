@@ -283,6 +283,22 @@ class SystemInstanceMeson:
         else:
             self.env = mmh.makeEnvironment(self.sys.log, True, {})
 
+        self.nativeFiles = []
+        if "native-files" in self.spec:
+            data = self.spec['native-files']
+            if isinstance(data, str):
+                self.nativeFiles = [ data ]
+            else:
+                self.nativeFiles = list(map(mmh.expandFile, data))
+
+        self.crossFiles = []
+        if "cross-files" in self.spec:
+            data = self.spec['cross-files']
+            if isinstance(data, str):
+                self.crossFiles = [ data ]
+            else:
+                self.crossFiles = list(map(mmh.expandFile, data))
+
         if (sys.mode == 'system-single'):
             self.builddir = self.sys.args.directory
         else:
@@ -304,8 +320,8 @@ class SystemInstanceMeson:
                                  buildDir    = self.builddir,
                                  target      = self.tc,
                                  profile     = self.cfg,
-                                 nativeFiles = [],
-                                 crossFiles  = [],
+                                 nativeFiles = self.nativeFiles,
+                                 crossFiles  = self.crossFiles,
                                  variables   = self.variables)
 
         if rc:
