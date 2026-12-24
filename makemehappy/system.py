@@ -295,6 +295,10 @@ class SystemInstanceMeson:
             if self.tc in self.sys.data['meson-targets']:
                 self.mesonTarget = self.sys.data['meson-targets'][self.tc]
 
+        if "variables" in self.mesonTarget:
+            data = self.mesonTarget['variables']
+            self.variables = { **data, **self.variables }
+
         self.nativeFiles = []
         if "native-files" in self.mesonTarget:
             self.nativeFiles.extend(
