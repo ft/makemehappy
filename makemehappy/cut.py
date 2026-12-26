@@ -74,6 +74,47 @@ def printTag(tag):
 def inherited(lst):
     return (lst is not None and 'inherit' in lst)
 
+def module_lint_multi_deps(cfg, log, data):
+    if "dependencies" not in data:
+        return True
+    if "name" in data:
+        mod = data["name"]
+    else:
+        mod = data["definition"]
+    behaviour = cfg.lookup('dependency-summary')
+    beh = behaviour['multiple-dependency-spec']
+    names = []
+    multi = {}
+    occurances = 0
+    for dep in data["dependencies"]:
+        name = dep["name"]
+        if name in names:
+            occurances = occurances + 1
+            if name in multi:
+                multi[name] = multi[name] + 1
+            else:
+                multi[name] = 2
+        else:
+            names.append(name)
+
+    if occurances > 0 and beh != "ignore":
+        for name in multi:
+            s = f"{mod}: Dependency {name} specified {multi[name]} times!"
+            if beh == "error":
+                log.error(s)
+                return False
+            elif beh == "warning":
+                log.warn(s)
+            else:
+                log.info(s)
+
+    return True
+
+def module_lint(cfg, log, data):
+    if module_lint_multi_deps(cfg, log, data) is False:
+        print("Error linting module data.")
+        raise ModuleFatalLinting("multiple-dependency-spec")
+
 class DependencyEvaluation:
     def __init__(self, sources):
         self.sources = sources
@@ -425,6 +466,9 @@ def fetchCheckout(cfg, log, mod, rev):
 
     return gitCheckout(cfg, log, mod, revision)
 
+class ModuleFatalLinting(Exception):
+    pass
+
 class InvalidRepositoryType(Exception):
     pass
 
@@ -518,6 +562,7 @@ def fetch(cfg, log, src, st, trace):
         newmodata = None
         if (os.path.isfile(newmod)):
             newmodata = mmh.load(newmod)
+            module_lint(cfg, log, newmodata)
             newmodata['version'] = dep['revision']
         else:
             newmodata = {}
@@ -1011,6 +1056,7 @@ class CodeUnderTest:
     def loadModule(self):
         self.log.info("Loading module description: {}".format(self.module))
         self.moduleData = mmh.load(self.module)
+        module_lint(self.cfg, self.log, self.moduleData)
         if ('type' in self.moduleData):
             self.moduleType = self.moduleData['type']
         if ('evaluate' in self.moduleData):

@@ -10,16 +10,17 @@ pager: less -MSR
 
 dependency-summary:
   # Possible values: error, warning, info, ignore
-  major-mismatch:        warning
-  minor-mismatch:        warning
-  patch-mismatch:        info
-  miniscule-mismatch:    ignore
-  discouraged-revision:  info
-  incompatible-revision: ignore
-  deprecated-module:     warning
-  deprecated-revision:   warning
-  unique-dependency:     ignore
-  ambiguous-dependency:  info
+  major-mismatch:              warning
+  minor-mismatch:              warning
+  patch-mismatch:              info
+  miniscule-mismatch:          ignore
+  multiple-dependency-spec:    warning
+  discouraged-revision:        info
+  incompatible-revision:       ignore
+  deprecated-module:           warning
+  deprecated-revision:         warning
+  unique-dependency:           ignore
+  ambiguous-dependency:        info
 
 toolchains:
   - name: gnu
