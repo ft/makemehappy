@@ -1,2 +1,4 @@
-build
-zephyr
+build/
+zephyr/
+focus
+compile_commands.json

@@ -67,10 +67,13 @@ __makemehappy-queries () {
         'architectures:List target architectures'
         'buildtools:List build tools'
         'buildconfigs:List build configurations'
-        'logfile:Show --log-auto logfile path'
         'root:Find closest root-directory'
         'root-module:Find closest module root-directory'
         'root-system:Find closest system root-directory'
+        'type:Show specification type that is active'
+        'spec:Dump specification as JSON'
+        'logfile:Show --log-auto logfile path'
+        'focus:Dump data of currently focused build-instance'
     )
     _describe -t makemehappy-queries       \
               'makemehappy query keywords' \

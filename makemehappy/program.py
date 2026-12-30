@@ -650,8 +650,58 @@ class Program:
                 self._exit(1)
             print(str(self.args.log_file))
             self._exit(0)
+        elif q == 'focus':
+            db = Path('compile_commands.json')
+
+            if not db.is_symlink():
+                print("false")
+                self._exit(0)
+
+            resolved = self._commands_json_to_instance(db)
+            if resolved is None:
+                print("false")
+                self._exit(0)
+
+            data = {
+                'build-directory':  resolved[0],
+                'focused-instance': resolved[1]
+            }
+
+            print(json.dumps(data, sort_keys = True))
+            self._exit(0)
         else:
             mmh.warn('Unknown query: {}'.format(q))
             self._exit(1)
         print(" ".join(res))
         self._exit(0)
+
+    def _commands_json_to_instance(self, db):
+        # A compile_commands.json can hint at a focused instance for these
+        # types of instances:
+        #
+        # - boards/TARGET/TOOLCHAIN/CONFIG (system, board build)
+        # - meson/PROJECT/TOOLCHAIN/CONFIG (system, meson build)
+        # - zephyr/BOARD/APPLICATION/TOOLCHAIN/CONFIG (system, zephyr build)
+        # - cmake/TARGET/PROJECT/TOOLCHAIN/CONFIG/BUILDTOOL (module, cmake
+        #   build)
+        #
+        # This returns a tuple (build-directory, focused-instance), if one of
+        # these patterns matches. Otherwise, None is returned.
+        link = db.readlink()
+        parts = list(link.parts)
+        n = len(parts)
+
+        if n >= 5 and parts[-5] == "boards":
+            k = 5
+        elif n >= 5 and parts[-5] == "meson":
+            k = 5
+        elif n >= 6 and parts[-6] == "zephyr":
+            k = 6
+        elif n >= 7 and parts[-7] == "cmake":
+            k = 7
+        else:
+            return None
+
+        bd = parts[0:-k]
+        name = parts[-k:-1]
+        return (os.path.join(*bd), "/".join(name))
